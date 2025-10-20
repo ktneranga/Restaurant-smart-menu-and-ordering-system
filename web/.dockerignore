@@ -1,0 +1,58 @@
+# ============================================
+# LEARNING: .dockerignore file
+# ============================================
+# Similar to .gitignore, but for Docker
+# Prevents large/unnecessary files from being copied into the image
+# Makes builds faster and images smaller
+
+# Node modules (will be reinstalled with npm ci)
+# 200MB+ that we don't need to copy!
+node_modules
+npm-debug.log
+
+# Build output (will be recreated)
+build
+dist
+
+# Development files
+.git
+.gitignore
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Testing
+.jest
+coverage
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Documentation
+README.md
+CONTRIBUTING.md
+
+# ============================================
+# LEARNING: Why This Matters
+# ============================================
+# Without .dockerignore:
+# COPY . . copies EVERYTHING (400MB+)
+# Including node_modules, .git, .idea
+# Build takes 2+ minutes
+# Image size: 500MB
+
+# With .dockerignore:
+# COPY . . copies only source code (2MB)
+# Build takes 30 seconds
+# Image size: 15MB
+# 
+# Savings: 93% faster build, 97% smaller image!

@@ -1,0 +1,114 @@
+version: '3.8'
+
+services:
+  # MySQL Database with live editing
+  mysql:
+    build:
+      context: ./mysql
+      dockerfile: Dockerfile
+    container_name: restaurant_qr_mysql_dev
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-password}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-restaurant_qr}
+      MYSQL_USER: ${MYSQL_USER:-restaurant}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-password}
+    ports:
+      - "4306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - restaurant_qr_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 30
+      interval: 2s
+      start_period: 60s
+
+  # Redis Cache with persistence
+  redis:
+    build:
+      context: ./redis
+      dockerfile: Dockerfile
+    container_name: restaurant_qr_redis_dev
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - restaurant_qr_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      timeout: 10s
+      retries: 5
+      interval: 5s
+
+  # Node.js API with hot reload
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: restaurant_qr_api_dev
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: ${MYSQL_USER:-restaurant}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-password}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-restaurant_qr}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      WEB_APP_URL: ${WEB_APP_URL:-http://localhost:3000}
+    ports:
+      - "${API_PORT:-3001}:3001"
+    volumes:
+      # Mount source code for live editing
+      - ./api/src:/app/src
+      # Mount node_modules to avoid conflicts
+      - /app/node_modules
+    networks:
+      - restaurant_qr_network
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    # Give MySQL time to fully initialize
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/health"]
+      timeout: 10s
+      retries: 5
+      interval: 5s
+      start_period: 30s
+    # Enable watch mode for tsx
+    command: npm run dev
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: restaurant_qr_web_dev
+    ports:
+      - "${WEB_PORT:-3000}:80"
+    networks:
+      - restaurant_qr_network
+    depends_on:
+      - api
+    restart: unless-stopped
+    # Health check for web server
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      timeout: 10s
+      retries: 5
+      interval: 5s
+      start_period: 10s
+
+volumes:
+  mysql_data:
+  redis_data:
+
+networks:
+  restaurant_qr_network:
+    driver: bridge

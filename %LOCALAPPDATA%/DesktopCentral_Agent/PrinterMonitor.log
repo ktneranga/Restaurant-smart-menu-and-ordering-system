@@ -1,0 +1,24 @@
+﻿Date	Time	Severity	PID	TID	Function	Message
+20-10-2025	20:34:04.093	 INFO	 33688	 27156	DllMain	"DLL_PROCESS_ATTACH Sun Apr 27 14:47:17 2025 11.4.2500.28"
+20-10-2025	20:34:04.094	 INFO	 33688	 27156	DllMain	"PROCESS ATTACHED"
+20-10-2025	20:34:04.094	 INFO	 33688	 15260	LateInitialization	"Intialization..."
+20-10-2025	20:34:04.095	 INFO	 33688	 15260	LoadDisplayDevicesName	"DisplayDevices : "
+20-10-2025	20:34:04.095	 INFO	 33688	 15260	LoadDisplayDevicesName	"\\.\DISPLAY1"
+20-10-2025	20:34:04.095	 INFO	 33688	 15260	LoadDisplayDevicesName	"\\.\DISPLAY2"
+20-10-2025	20:34:04.096	 INFO	 33688	 15260	LoadDisplayDevicesName	"\\.\DISPLAY3"
+20-10-2025	20:34:04.096	 INFO	 33688	 15260	LoadDisplayDevicesName	"\\.\DISPLAY4"
+20-10-2025	20:34:07.104	ERROR	 33688	 15260	LateInitialization	"std::exception caught = GetFileVersionInfoSizeW failed with 1813
+"
+20-10-2025	20:34:07.105	 INFO	 33688	 15260	LateInitialization	"Exe = C:\Users\terann\AppData\Local\Programs\Git\usr\bin\bash.exe
+ProductName = 
+FileDescription = 
+ShadowFolder = %LOCALAPPDATA%\EndpointDLP\print-shadow
+ParsingMode = Hybrid
+DeletePrinterShadowFiles = 1
+PrinterUseDisplayDevicesList = 0
+EnablePrinterEscapeProcessing = 1
+EnableWatermarkForAll = 0
+MaxPrintPages = 4294967295
+GdiPlusToken = 45120765
+ExcludedEscapes = 4117, 37, 4118, 4115, 4121, "
+20-10-2025	20:34:07.105	 INFO	 33688	 15260	LateInitialization	"Intialization finished"
